@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Uplink Terminal | AeroJournal v2.4</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&amp;family=Blueberry&amp;family=Dancing+Script:wght@400;700&amp;family=Epilogue:wght@700&amp;family=Space+Mono:wght@700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        /* Fallback for Blueberry if not available via standard CDN */
+        @font-face {
+            font-family: 'Blueberry';
+            src: url('https://fonts.cdnfonts.com/s/16281/Blueberry.woff') format('woff');
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #10141a;
+            overflow-x: hidden;
+        }
+        canvas#nebulaCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        .glass-panel {
+            background: rgba(16, 20, 26, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-border-cyan {
+            border: 1px solid rgba(0, 219, 233, 0.3);
+            box-shadow: inset 0 0 10px rgba(0, 219, 233, 0.1);
+        }
+        .glow-border-cyan:focus-within {
+            border-color: #00dbe9;
+            box-shadow: 0 0 15px rgba(0, 219, 233, 0.4);
+        }
+        .scanline {
+            width: 2px;
+            height: 100%;
+            background: #00dbe9;
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        input:focus + .scanline, textarea:focus + .scanline {
+            opacity: 1;
+            animation: scan 2s linear infinite;
+        }
+        @keyframes scan {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(100%); opacity: 0; }
+        }
+        .incomplete-border {
+            position: relative;
+        }
+        .incomplete-border::before {
+            content: '';
+            position: absolute;
+            top: -1px; left: -1px; width: 20px; height: 20px;
+            border-top: 2px solid #00dbe9; border-left: 2px solid #00dbe9;
+        }
+        .incomplete-border::after {
+            content: '';
+            position: absolute;
+            bottom: -1px; right: -1px; width: 20px; height: 20px;
+            border-bottom: 2px solid #00dbe9; border-right: 2px solid #00dbe9;
+        }
+        .flicker {
+            animation: flicker-anim 0.15s infinite;
+        }
+        @keyframes flicker-anim {
+            0% { opacity: 0.9; }
+            50% { opacity: 1; }
+            100% { opacity: 0.8; }
+        }
+        .knob-container {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #1c2026;
+            border: 4px solid #3b494b;
+            position: relative;
+            cursor: pointer;
+            touch-action: none;
+        }
+        .knob-indicator {
+            width: 4px;
+            height: 30px;
+            background: #e9c349;
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform-origin: bottom center;
+            margin-left: -2px;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-secondary": "#3c2f00",
+                      "surface-container-highest": "#31353c",
+                      "background": "#10141a",
+                      "on-tertiary-fixed-variant": "#554500",
+                      "on-surface-variant": "#b9cacb",
+                      "tertiary-fixed-dim": "#eac324",
+                      "error-container": "#93000a",
+                      "secondary-fixed": "#ffe088",
+                      "tertiary": "#fff5de",
+                      "on-tertiary-container": "#715d00",
+                      "primary-fixed": "#7df4ff",
+                      "surface-variant": "#31353c",
+                      "error": "#ffb4ab",
+                      "surface-bright": "#353940",
+                      "on-background": "#dfe2eb",
+                      "primary-container": "#00f0ff",
+                      "secondary-fixed-dim": "#e9c349",
+                      "inverse-surface": "#dfe2eb",
+                      "on-secondary-fixed": "#241a00",
+                      "surface-container": "#1c2026",
+                      "on-primary-container": "#006970",
+                      "on-error-container": "#ffdad6",
+                      "secondary-container": "#af8d11",
+                      "on-surface": "#dfe2eb",
+                      "tertiary-container": "#fed639",
+                      "surface": "#10141a",
+                      "primary-fixed-dim": "#00dbe9",
+                      "primary": "#dbfcff",
+                      "surface-container-low": "#181c22",
+                      "on-primary-fixed-variant": "#004f54",
+                      "outline": "#849495",
+                      "on-tertiary-fixed": "#231b00",
+                      "inverse-on-surface": "#2d3137",
+                      "on-tertiary": "#3b2f00",
+                      "on-secondary-container": "#342800",
+                      "on-primary": "#00363a",
+                      "surface-tint": "#00dbe9",
+                      "on-error": "#690005",
+                      "inverse-primary": "#006970",
+                      "tertiary-fixed": "#ffe179",
+                      "secondary": "#e9c349",
+                      "outline-variant": "#3b494b",
+                      "surface-container-high": "#262a31",
+                      "surface-container-lowest": "#0a0e14",
+                      "on-secondary-fixed-variant": "#574500",
+                      "surface-dim": "#10141a",
+                      "on-primary-fixed": "#002022"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "margin-mobile": "16px",
+                      "margin-desktop": "64px",
+                      "gutter": "24px",
+                      "container-max": "1440px",
+                      "unit": "4px"
+              },
+              "fontFamily": {
+                      "display-cursive": ["Dancing Script"],
+                      "headline-lg": ["Playfair Display", "serif"],
+                      "label-caps": ["Blueberry", "sans-serif"],
+                      "technical-data": ["Blueberry", "sans-serif"],
+                      "headline-lg-mobile": ["Playfair Display", "serif"],
+                      "body-md": ["Playfair Display", "serif"]
+              },
+              "fontSize": {
+                      "display-cursive": ["48px", {"lineHeight": "1.2", "letterSpacing": "0.02em", "fontWeight": "400"}],
+                      "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                      "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "400"}],
+                      "technical-data": ["14px", {"lineHeight": "1.6", "letterSpacing": "0.02em", "fontWeight": "400"}],
+                      "headline-lg-mobile": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                      "body-md": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}]
+              }
+            },
+          },
+        }
+      </script>
+</head>
+<body class="text-on-surface selection:bg-primary/30">
+<canvas id="nebulaCanvas"></canvas>
+<!-- Shared TopAppBar -->
+<header class="fixed top-0 w-full bg-surface/60 backdrop-blur-xl border-b border-white/10 shadow-[0_0_20px_rgba(0,219,233,0.15)] flex justify-between items-center px-margin-desktop h-20 z-50">
+<div class="font-display-cursive text-display-cursive text-secondary">AeroJournal v2.4</div>
+<nav class="hidden md:flex gap-8 items-center h-full">
+<a class="text-on-surface-variant font-body-md hover:text-primary transition-colors" href="#">Telemetry</a>
+<a class="text-on-surface-variant font-body-md hover:text-primary transition-colors" href="#">Logbook</a>
+<a class="text-on-surface-variant font-body-md hover:text-primary transition-colors" href="#">Archive</a>
+<a class="text-on-surface-variant font-body-md hover:text-primary transition-colors" href="#">Schematics</a>
+</nav>
+<div class="flex items-center gap-6">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-all">settings</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-all">satellite_alt</button>
+<button class="px-6 py-2 border border-primary-fixed-dim text-primary-fixed-dim font-label-caps text-label-caps hover:bg-primary/10 transition-all duration-300 ease-out active:scale-95 shadow-[0_0_15px_rgba(0,219,233,0.3)]">LAUNCH</button>
+</div>
+</header>
+<main class="pt-32 pb-20 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto min-h-screen">
+<!-- Header Section -->
+<section class="mb-16 relative">
+<h1 class="font-headline-lg text-[48px] text-secondary mb-2">Uplink Terminal</h1>
+<p class="font-body-md text-on-surface-variant max-w-2xl text-lg">Initiating secure quantum relay. Please adjust frequency parameters to bypass atmospheric interference and establish direct communication channel.</p>
+<!-- Handwritten Annotation -->
+<div class="hidden lg:block absolute -right-12 top-0 transform rotate-[-2deg]">
+<div class="flex items-start gap-2">
+<svg class="mt-4" height="40" viewbox="0 0 40 40" width="40">
+<path d="M40 2C30 5 15 20 2 38" fill="none" stroke="#e9c349" stroke-dasharray="4 2" stroke-width="1.5"></path>
+</svg>
+<span class="font-display-cursive text-secondary text-body-md max-w-[200px]">Ensure encryption pips are aligned before sending!</span>
+</div>
+</div>
+</section>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+<!-- Signal Tuning Game (Fun Factor) -->
+<aside class="lg:col-span-5 glass-panel p-8 incomplete-border relative">
+<div class="absolute top-4 right-4 font-label-caps text-label-caps text-outline">MOD-092-SIG</div>
+<h2 class="font-headline-lg text-headline-lg text-primary mb-8 flex items-center gap-3">
+<span class="material-symbols-outlined flicker">sensors</span>
+                    Frequency Tuning
+                </h2>
+<div class="flex flex-col items-center justify-center space-y-12 py-8">
+<div class="w-full h-32 bg-surface-container-highest border border-outline-variant relative overflow-hidden flex items-center" id="signal-display">
+<!-- Simulated Oscilloscope -->
+<svg class="w-full h-24 stroke-secondary" id="oscilloscope" preserveaspectratio="none">
+<path d="" fill="none" id="wave" stroke-width="2"></path>
+</svg>
+<div class="absolute top-2 right-2 font-label-caps text-[10px] text-error" id="signal-status">NO SIGNAL</div>
+</div>
+<div class="knob-container" id="frequency-knob">
+<div class="knob-indicator" id="knob-indicator"></div>
+<div class="absolute inset-0 flex items-center justify-center font-label-caps text-[10px] text-outline-variant pointer-events-none">DIAL</div>
+</div>
+<div class="w-full opacity-10 transition-opacity duration-700 space-y-4" id="contact-details">
+<div class="bg-surface-container p-4 border-l-4 border-secondary">
+<div class="font-label-caps text-label-caps text-outline-variant mb-1">STATION COORDINATES</div>
+<div class="font-technical-data text-technical-data text-secondary">LAT: 37.7749 | LNG: -122.4194</div>
+</div>
+<div class="bg-surface-container p-4 border-l-4 border-secondary">
+<div class="font-label-caps text-label-caps text-outline-variant mb-1">DATA STREAMS</div>
+<div class="flex gap-4">
+<a class="font-technical-data text-technical-data text-primary hover:underline flex items-center gap-1" href="#">
+<span class="material-symbols-outlined text-sm">hub</span> LinkedIn
+                                </a>
+<a class="font-technical-data text-technical-data text-primary hover:underline flex items-center gap-1" href="#">
+<span class="material-symbols-outlined text-sm">terminal</span> GitHub
+                                </a>
+</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- Contact Form -->
+<form class="lg:col-span-7 glass-panel p-8 incomplete-border relative">
+<div class="absolute top-4 right-4 font-label-caps text-label-caps text-outline">SRL-X-4421</div>
+<h2 class="font-headline-lg text-headline-lg text-primary mb-12">Transmission Packet</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+<div class="relative">
+<label class="font-label-caps text-label-caps text-outline-variant mb-2 block uppercase">Sender Identity</label>
+<div class="relative glow-border-cyan">
+<input class="w-full bg-transparent border-none font-technical-data text-technical-data text-primary placeholder:text-outline/30 focus:ring-0 py-4 px-4" placeholder="Commander Anonymous" type="text"/>
+<div class="scanline"></div>
+</div>
+</div>
+<div class="relative">
+<label class="font-label-caps text-label-caps text-outline-variant mb-2 block uppercase">Return Frequency (Email)</label>
+<div class="relative glow-border-cyan">
+<input class="w-full bg-transparent border-none font-technical-data text-technical-data text-primary placeholder:text-outline/30 focus:ring-0 py-4 px-4" placeholder="comms@station-delta.io" type="email"/>
+<div class="scanline"></div>
+</div>
+</div>
+</div>
+<div class="relative mb-12">
+<label class="font-label-caps text-label-caps text-outline-variant mb-2 block uppercase">Encoded Message</label>
+<div class="relative glow-border-cyan">
+<textarea class="w-full bg-transparent border-none font-technical-data text-technical-data text-primary placeholder:text-outline/30 focus:ring-0 py-4 px-4 resize-none" placeholder="Enter transmission data..." rows="6"></textarea>
+<div class="scanline"></div>
+</div>
+</div>
+<div class="flex flex-col md:flex-row items-center justify-between gap-6">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-primary flicker"></div>
+<span class="font-label-caps text-[10px] text-primary">ENCRYPTION: AES-256</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-secondary flicker"></div>
+<span class="font-label-caps text-[10px] text-secondary">BUFFER: READY</span>
+</div>
+</div>
+<button class="w-full md:w-auto px-12 py-4 bg-primary text-on-primary font-label-caps text-label-caps transition-all duration-300 active:scale-95 shadow-[0_0_20px_rgba(0,219,233,0.4)] hover:bg-white hover:text-black uppercase tracking-widest" type="submit">
+                        Initiate Uplink
+                    </button>
+</div>
+</form>
+</div>
+</main>
+<!-- Shared Footer -->
+<footer class="w-full bottom-0 bg-surface-container-lowest border-t border-outline-variant flex flex-col md:flex-row justify-between items-center py-8 px-margin-desktop gap-gutter z-10 cursor-crosshair">
+<div class="font-technical-data text-technical-data text-primary">AERO.SYS.V2</div>
+<div class="flex gap-8">
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-secondary hover:text-tertiary-fixed-dim transition-all" href="#">Emergency Protocol</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-secondary hover:text-tertiary-fixed-dim transition-all" href="#">Sensor Calibration</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-secondary hover:text-tertiary-fixed-dim transition-all" href="#">Deep Space Relay</a>
+</div>
+<div class="font-technical-data text-technical-data text-secondary text-center md:text-right">
+            ©2124 Orbital Dynamics Division.<br/>
+            Terminal 09-X.
+        </div>
+</footer>
+<script>
+        // Nebula Background Animation
+        const canvas = document.getElementById('nebulaCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let mouse = { x: null, y: null };
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.x;
+            mouse.y = e.y;
+        });
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2;
+                this.baseX = this.x;
+                this.baseY = this.y;
+                this.density = (Math.random() * 30) + 1;
+                this.color = Math.random() > 0.5 ? '#00dbe9' : '#e9c349';
+                this.alpha = Math.random();
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            update() {
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+                let forceDirectionX = dx / distance;
+                let forceDirectionY = dy / distance;
+                let maxDistance = 150;
+                let force = (maxDistance - distance) / maxDistance;
+                let directionX = forceDirectionX * force * this.density;
+                let directionY = forceDirectionY * force * this.density;
+
+                if (distance < maxDistance) {
+                    this.x -= directionX;
+                    this.y -= directionY;
+                } else {
+                    if (this.x !== this.baseX) {
+                        let dx = this.x - this.baseX;
+                        this.x -= dx / 10;
+                    }
+                    if (this.y !== this.baseY) {
+                        let dy = this.y - this.baseY;
+                        this.y -= dy / 10;
+                    }
+                }
+            }
+        }
+
+        function init() {
+            particles = [];
+            for (let i = 0; i < 150; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].draw();
+                particles[i].update();
+            }
+            requestAnimationFrame(animate);
+        }
+
+        resize();
+        init();
+        animate();
+
+        // Frequency Dial Mini-game
+        const knob = document.getElementById('frequency-knob');
+        const indicator = document.getElementById('knob-indicator');
+        const wave = document.getElementById('wave');
+        const status = document.getElementById('signal-status');
+        const details = document.getElementById('contact-details');
+        let angle = 0;
+        let isDragging = false;
+        const TARGET_ANGLE = 210; 
+        const TOLERANCE = 10;
+
+        function updateWave(currentAngle) {
+            const width = 400;
+            const points = 100;
+            let d = "M 0 50";
+            const diff = Math.abs(currentAngle - TARGET_ANGLE);
+            const frequency = diff < TOLERANCE ? 0.05 : 0.2 + (diff / 100);
+            const amplitude = diff < TOLERANCE ? 20 : 5 + (diff / 5);
+
+            for (let i = 0; i <= points; i++) {
+                const x = (i / points) * width;
+                const y = 50 + Math.sin(i * frequency) * amplitude;
+                d += ` L ${x} ${y}`;
+            }
+            wave.setAttribute('d', d);
+
+            if (diff < TOLERANCE) {
+                status.textContent = "SIGNAL STABLE";
+                status.className = "absolute top-2 right-2 font-label-caps text-[10px] text-primary flicker";
+                details.style.opacity = "1";
+            } else {
+                status.textContent = "NO SIGNAL";
+                status.className = "absolute top-2 right-2 font-label-caps text-[10px] text-error";
+                details.style.opacity = "0.1";
+            }
+        }
+
+        function rotateKnob(e) {
+            if (!isDragging) return;
+            const rect = knob.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            const dx = clientX - centerX;
+            const dy = clientY - centerY;
+            angle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
+            if (angle < 0) angle += 360;
+            
+            indicator.style.transform = `rotate(${angle}deg)`;
+            updateWave(angle);
+        }
+
+        knob.addEventListener('mousedown', () => isDragging = true);
+        window.addEventListener('mouseup', () => isDragging = false);
+        window.addEventListener('mousemove', rotateKnob);
+        knob.addEventListener('touchstart', (e) => { isDragging = true; e.preventDefault(); });
+        window.addEventListener('touchend', () => isDragging = false);
+        window.addEventListener('touchmove', rotateKnob);
+
+        updateWave(0);
+    </script>
+</body></html>

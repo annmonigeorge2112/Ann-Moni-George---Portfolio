@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AeroJournal v2.4 | Ann Moni George</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Importing Web Font Alternatives: 
+         Brasika -> Fraunces (Soft, playful display serif with variable weights)
+         Blueberry -> Quicksand (Soft, playful rounded sans-serif)
+         Playfair Display -> Playfair Display (Classy high-contrast serif)
+    -->
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&amp;family=Quicksand:wght@500;700&amp;family=Playfair+Display:ital,wght@0,400;0,700;1,400&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(16, 20, 26, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-border {
+            box-shadow: inset 0 0 10px rgba(0, 219, 233, 0.15);
+        }
+        .bloom-cyan {
+            filter: drop-shadow(0 0 10px rgba(0, 219, 233, 0.4));
+        }
+        .incomplete-border {
+            position: relative;
+        }
+        .incomplete-border::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 20%; height: 1px; background: rgba(0, 219, 233, 0.3);
+        }
+        .incomplete-border::after {
+            content: '';
+            position: absolute;
+            bottom: 0; right: 0; width: 20%; height: 1px; background: rgba(0, 219, 233, 0.3);
+        }
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        .scanline-effect::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 2px;
+            background: rgba(0, 219, 233, 0.2);
+            animation: scanline 4s linear infinite;
+        }
+        .physics-icon {
+            transition: transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+        }
+        .annotation-line {
+            stroke-dasharray: 5;
+            animation: dash 20s linear infinite;
+        }
+        @keyframes dash {
+            to { stroke-dashoffset: 1000; }
+        }
+        .flicker {
+            animation: flicker-anim 2s infinite;
+        }
+        @keyframes flicker-anim {
+            0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
+            20%, 24%, 55% { opacity: 0.6; }
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-secondary": "#3c2f00",
+                      "surface-container-highest": "#31353c",
+                      "background": "#10141a",
+                      "on-tertiary-fixed-variant": "#554500",
+                      "on-surface-variant": "#b9cacb",
+                      "tertiary-fixed-dim": "#eac324",
+                      "error-container": "#93000a",
+                      "secondary-fixed": "#ffe088",
+                      "tertiary": "#fff5de",
+                      "on-tertiary-container": "#715d00",
+                      "primary-fixed": "#7df4ff",
+                      "surface-variant": "#31353c",
+                      "error": "#ffb4ab",
+                      "surface-bright": "#353940",
+                      "on-background": "#dfe2eb",
+                      "primary-container": "#00f0ff",
+                      "secondary-fixed-dim": "#e9c349",
+                      "inverse-surface": "#dfe2eb",
+                      "on-secondary-fixed": "#241a00",
+                      "surface-container": "#1c2026",
+                      "on-primary-container": "#006970",
+                      "on-error-container": "#ffdad6",
+                      "secondary-container": "#af8d11",
+                      "on-surface": "#dfe2eb",
+                      "tertiary-container": "#fed639",
+                      "surface": "#10141a",
+                      "primary-fixed-dim": "#00dbe9",
+                      "primary": "#dbfcff",
+                      "surface-container-low": "#181c22",
+                      "on-primary-fixed-variant": "#004f54",
+                      "outline": "#849495",
+                      "on-tertiary-fixed": "#231b00",
+                      "inverse-on-surface": "#2d3137",
+                      "on-tertiary": "#3b2f00",
+                      "on-secondary-container": "#342800",
+                      "on-primary": "#00363a",
+                      "surface-tint": "#00dbe9",
+                      "on-error": "#690005",
+                      "inverse-primary": "#006970",
+                      "tertiary-fixed": "#ffe179",
+                      "secondary": "#e9c349",
+                      "outline-variant": "#3b494b",
+                      "surface-container-high": "#262a31",
+                      "surface-container-lowest": "#0a0e14",
+                      "on-secondary-fixed-variant": "#574500",
+                      "surface-dim": "#10141a",
+                      "on-primary-fixed": "#002022"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "margin-mobile": "16px",
+                      "margin-desktop": "64px",
+                      "gutter": "24px",
+                      "container-max": "1440px",
+                      "unit": "4px"
+              },
+              "fontFamily": {
+                      "brasika": ["Fraunces", "serif"],
+                      "blueberry": ["Quicksand", "sans-serif"],
+                      "classy": ["Playfair Display", "serif"],
+                      "display-cursive": ["Fraunces", "serif"],
+                      "headline-lg": ["Playfair Display", "serif"],
+                      "label-caps": ["Quicksand", "sans-serif"],
+                      "technical-data": ["Quicksand", "sans-serif"],
+                      "headline-lg-mobile": ["Playfair Display", "serif"],
+                      "body-md": ["Playfair Display", "serif"]
+              },
+              "fontSize": {
+                      "display-cursive": ["48px", {"lineHeight": "1.2", "letterSpacing": "0.02em", "fontWeight": "700"}],
+                      "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                      "label-caps": ["11px", {"lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                      "technical-data": ["14px", {"lineHeight": "1.6", "letterSpacing": "0.02em", "fontWeight": "500"}],
+                      "headline-lg-mobile": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                      "body-md": ["17px", {"lineHeight": "1.6", "fontWeight": "400"}]
+              }
+            },
+          },
+        }
+    </script>
+</head>
+<body class="bg-surface text-on-surface selection:bg-primary-fixed selection:text-on-primary-fixed overflow-x-hidden font-body-md text-body-md">
+<!-- TopAppBar -->
+<nav class="fixed top-0 w-full z-50 bg-surface/60 backdrop-blur-xl border-b border-white/10 shadow-[0_0_20px_rgba(0,219,233,0.15)] h-20 px-margin-desktop flex justify-between items-center transition-all duration-300 ease-out">
+<div class="flex items-center gap-8">
+<span class="font-brasika text-3xl font-black text-secondary bloom-cyan">AeroJournal v2.4</span>
+<div class="hidden md:flex gap-6 items-center">
+<a class="text-primary font-bold border-b-2 border-primary pb-1 font-technical-data text-technical-data transition-all duration-300 active:scale-95" href="#">Telemetry</a>
+<a class="text-on-surface-variant font-classy hover:text-primary transition-colors hover:bg-primary/10 hover:shadow-[0_0_15px_rgba(0,219,233,0.3)] px-2 py-1 rounded" href="#">Logbook</a>
+<a class="text-on-surface-variant font-classy hover:text-primary transition-colors hover:bg-primary/10 hover:shadow-[0_0_15px_rgba(0,219,233,0.3)] px-2 py-1 rounded" href="#">Archive</a>
+<a class="text-on-surface-variant font-classy hover:text-primary transition-colors hover:bg-primary/10 hover:shadow-[0_0_15px_rgba(0,219,233,0.3)] px-2 py-1 rounded" href="#">Schematics</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary cursor-pointer hover:text-secondary transition-all">satellite_alt</span>
+<span class="material-symbols-outlined text-primary cursor-pointer hover:text-secondary transition-all">settings</span>
+<button class="font-label-caps text-label-caps border border-primary-fixed-dim text-primary-fixed-dim px-4 py-2 tracking-widest hover:bg-primary/10 transition-all active:scale-95 rounded-full">LAUNCH</button>
+</div>
+</nav>
+<!-- Parallax Hero -->
+<section class="relative min-h-screen flex flex-col items-center justify-center pt-20 overflow-hidden">
+<!-- Parallax Background Layer -->
+<div class="absolute inset-0 z-0 pointer-events-none scale-110 bg-[url('https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?ixlib=rb-4.0.3&amp;auto=format&amp;fit=crop&amp;w=1920&amp;q=80')] bg-cover bg-center opacity-30" data-alt="A mesmerizing deep space starfield with nebulae in hues of deep navy and electric cyan. The background is grainy and technical with subtle grid line overlays, creating a fusion of a vintage astronomical chart and a high-precision digital HUD interface. The mood is vast, mysterious, and intellectually profound." id="hero-parallax"></div>
+<!-- Hero Content -->
+<div class="relative z-10 text-center space-y-4 px-margin-mobile md:px-0">
+<div class="inline-block px-3 py-1 bg-primary/10 border border-primary/30 text-primary-fixed font-label-caps text-[10px] tracking-widest mb-4 rounded-full">SYSTEMS ENGINEER // TERMINAL ACTIVE</div>
+<h1 class="font-brasika text-7xl md:text-9xl text-primary bloom-cyan -rotate-2 select-none font-black italic">Ann Moni George</h1>
+<p class="font-classy text-lg text-on-surface-variant max-w-2xl mx-auto italic">
+                Bridge the gap between <span class="text-secondary font-bold">Electrical Engineering (ECE)</span> &amp; <span class="text-secondary font-bold">Mechanical Systems</span>. 
+                Documenting the lifecycle of precision instrumentation and orbital debris mitigation schematics.
+            </p>
+</div>
+<!-- Annotation Tip -->
+<div class="absolute bottom-20 left-10 md:left-margin-desktop z-20 group">
+<svg class="absolute -top-16 -right-16 w-24 h-24 pointer-events-none" viewbox="0 0 100 100">
+<path class="annotation-line" d="M10,90 Q50,50 90,10" fill="none" stroke="#e9c349" stroke-width="1.5"></path>
+</svg>
+<div class="font-brasika text-secondary text-2xl -rotate-6 transform transition-transform group-hover:scale-110">
+                "Always measure twice,<br/>solder once."
+            </div>
+</div>
+</section>
+<!-- Main Content Grid -->
+<main class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-20 grid grid-cols-12 gap-gutter relative">
+<!-- HUD Telemetry (Live Data) -->
+<section class="col-span-12 lg:col-span-4 space-y-gutter">
+<div class="glass-panel p-6 incomplete-border glow-border relative overflow-hidden group">
+<div class="scanline-effect"></div>
+<div class="flex justify-between items-center mb-6">
+<h3 class="font-label-caps text-label-caps text-primary">LIVE HUD // TELEMETRY</h3>
+<span class="font-label-caps text-[9px] text-on-surface-variant">SRL: 882-9X</span>
+</div>
+<div class="space-y-4">
+<div class="flex justify-between items-end border-b border-white/5 pb-2">
+<span class="text-on-surface-variant text-xs font-technical-data">OXYGEN LVL</span>
+<span class="text-primary font-technical-data text-xl">98.4%</span>
+</div>
+<div class="flex justify-between items-end border-b border-white/5 pb-2">
+<span class="text-on-surface-variant text-xs font-technical-data">ORBITAL VLOC</span>
+<span class="text-primary font-technical-data text-xl">7.66 km/s</span>
+</div>
+<div class="flex justify-between items-end border-b border-white/5 pb-2">
+<span class="text-on-surface-variant text-xs font-technical-data">PWR DRAW</span>
+<span class="text-secondary font-technical-data text-xl">42.1 kW</span>
+</div>
+</div>
+<div class="mt-8 flex gap-2">
+<div class="w-2 h-2 bg-primary rounded-full animate-pulse"></div>
+<div class="w-2 h-2 bg-primary/20 rounded-full"></div>
+<div class="w-2 h-2 bg-primary/20 rounded-full"></div>
+<div class="w-2 h-2 bg-primary/20 rounded-full"></div>
+</div>
+</div>
+<div class="glass-panel p-6 incomplete-border relative">
+<div class="absolute top-0 right-0 p-2 font-label-caps text-[9px] text-tertiary-fixed-dim flicker">SIGNAL STABLE</div>
+<h3 class="font-label-caps text-label-caps text-secondary mb-4">TECH STACK MATRIX</h3>
+<div class="flex flex-wrap gap-2">
+<span class="px-2 py-1 bg-secondary/10 border border-secondary/30 text-secondary text-[10px] font-technical-data rounded-full">CIRCUIT DESIGN</span>
+<span class="px-2 py-1 bg-secondary/10 border border-secondary/30 text-secondary text-[10px] font-technical-data rounded-full">SOLIDWORKS</span>
+<span class="px-2 py-1 bg-secondary/10 border border-secondary/30 text-secondary text-[10px] font-technical-data rounded-full">MATLAB</span>
+<span class="px-2 py-1 bg-secondary/10 border border-secondary/30 text-secondary text-[10px] font-technical-data rounded-full">THERMAL ANALYSIS</span>
+<span class="px-2 py-1 bg-secondary/10 border border-secondary/30 text-secondary text-[10px] font-technical-data rounded-full">EMBEDDED C</span>
+<span class="px-2 py-1 bg-secondary/10 border border-secondary/30 text-secondary text-[10px] font-technical-data rounded-full">FEA</span>
+</div>
+</div>
+</section>
+<!-- Scrolling Terminal Log & Profile -->
+<section class="col-span-12 lg:col-span-8 space-y-gutter">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<div class="glass-panel p-8 incomplete-border flex flex-col justify-between">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-4 italic">Engineering Hybrid</h2>
+<p class="text-on-surface-variant font-classy leading-relaxed text-base">
+                            Specializing in the intersection of micro-electronics and structural integrity. My journal documents the pursuit of efficient orbital delivery systems through the lens of a hardware purist.
+                        </p>
+</div>
+<div class="mt-8">
+<button class="group flex items-center gap-4 text-primary font-label-caps text-label-caps hover:text-secondary transition-colors">
+                            READ FULL LOGBOOK 
+                            <span class="material-symbols-outlined text-sm group-hover:translate-x-2 transition-transform">arrow_forward_ios</span>
+</button>
+</div>
+</div>
+<!-- Fun-Factor: Physics Bio-Links -->
+<div class="glass-panel p-8 incomplete-border relative overflow-hidden flex flex-col justify-center items-center">
+<span class="absolute top-2 left-4 font-label-caps text-[10px] text-on-surface-variant/40">INTERACTIVE MODULE: GRAVITY_V1.0</span>
+<div class="flex flex-wrap justify-center gap-6 p-4" id="physics-container">
+<div class="physics-icon flex flex-col items-center gap-2 group" onclick="bounce(this)">
+<div class="w-16 h-16 rounded-full border border-primary/20 flex items-center justify-center group-hover:bg-primary/10 transition-colors">
+<span class="material-symbols-outlined text-3xl text-primary">hub</span>
+</div>
+<span class="font-label-caps text-[9px] opacity-0 group-hover:opacity-100 transition-opacity">NETWORKS</span>
+</div>
+<div class="physics-icon flex flex-col items-center gap-2 group" onclick="bounce(this)">
+<div class="w-16 h-16 rounded-full border border-secondary/20 flex items-center justify-center group-hover:bg-secondary/10 transition-colors">
+<span class="material-symbols-outlined text-3xl text-secondary">memory</span>
+</div>
+<span class="font-label-caps text-[9px] opacity-0 group-hover:opacity-100 transition-opacity">CIRCUITS</span>
+</div>
+<div class="physics-icon flex flex-col items-center gap-2 group" onclick="bounce(this)">
+<div class="w-16 h-16 rounded-full border border-tertiary-fixed-dim/20 flex items-center justify-center group-hover:bg-tertiary-fixed-dim/10 transition-colors">
+<span class="material-symbols-outlined text-3xl text-tertiary-fixed-dim">precision_manufacturing</span>
+</div>
+<span class="font-label-caps text-[9px] opacity-0 group-hover:opacity-100 transition-opacity">MECH</span>
+</div>
+<div class="physics-icon flex flex-col items-center gap-2 group" onclick="bounce(this)">
+<div class="w-16 h-16 rounded-full border border-primary-fixed/20 flex items-center justify-center group-hover:bg-primary-fixed/10 transition-colors">
+<span class="material-symbols-outlined text-3xl text-primary-fixed">rocket_launch</span>
+</div>
+<span class="font-label-caps text-[9px] opacity-0 group-hover:opacity-100 transition-opacity">LAUNCH</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Terminal Window -->
+<div class="bg-surface-container-lowest border border-outline-variant p-0 font-technical-data overflow-hidden h-80 flex flex-col">
+<div class="bg-surface-container-high px-4 py-2 flex justify-between items-center border-b border-outline-variant">
+<span class="text-[10px] font-label-caps text-on-surface-variant">root@aerojournal:~ /log/active_sessions</span>
+<div class="flex gap-2">
+<div class="w-2 h-2 rounded-full bg-error"></div>
+<div class="w-2 h-2 rounded-full bg-secondary"></div>
+<div class="w-2 h-2 rounded-full bg-primary-container"></div>
+</div>
+</div>
+<div class="p-6 text-sm space-y-2 overflow-y-auto scrollbar-hide text-on-surface-variant/80 font-technical-data" id="terminal-scroll">
+<p class="text-primary-container">[09:22:15] Initializing AeroJournal Core v2.4.0...</p>
+<p>[09:22:18] Authentication successful. User: AM_GEORGE</p>
+<p>[09:23:01] Fetching orbital telemetry data via Deep Space Relay...</p>
+<p class="text-secondary">[09:23:45] WARNING: Solar flare detected in Sector 7G. Adjusting shielding.</p>
+<p>[09:24:12] Schematic "Propulsion_B" updated in local cache.</p>
+<p>[09:25:00] Compiling mission logs for current lunar cycle...</p>
+<p class="text-primary-container">[09:26:00] Ready for input. Cursor active.</p>
+<p class="animate-pulse">_</p>
+</div>
+</div>
+</section>
+</main>
+<!-- Project Gallery Layout (Bento Style) -->
+<section class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pb-20">
+<h2 class="font-brasika text-display-cursive text-primary bloom-cyan mb-10 italic">Active Blueprints</h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter h-auto md:h-[600px]">
+<div class="md:col-span-2 glass-panel p-8 incomplete-border relative group overflow-hidden">
+<img class="absolute inset-0 w-full h-full object-cover opacity-20 group-hover:scale-105 transition-transform duration-700" data-alt="A detailed high-tech engine schematic overlaying an actual rocket engine in a sterile, navy-lit aerospace hangar. The image glows with cyan neon diagnostic lines and technical callouts in a monospaced font. The atmosphere is high-stakes, industrial, and incredibly precise, reflecting a blend of mechanical and electrical engineering prowess." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCiIv8xNWZUuhEnWHGAOIRo37wUU_EPHkP_a48R6r9OXbxSLu1ahlzMHaOIk9Ud1TM-IvpOOHzHMeujg70q-8ggUhCWef-SA8ocHYXW7RM8lSaCetcS65pHyX67fRnKYs2iOH6wcEkPbNDr13taGxRFQOlV45p68BK-mbtfKhbH-ActZE0RGKFYrtmQqAeqg2xbL1tmfX4wb9j1IcS9Nif2djQD9CR6GrlbDcPTtw4enlcad3QCELvqRTneDptC7DHPO5fnCTYVvSY"/>
+<div class="relative z-10 flex flex-col justify-end h-full">
+<span class="font-label-caps text-label-caps text-secondary">PROJECT 01</span>
+<h3 class="font-headline-lg text-4xl text-white italic">Hybrid Propulsion Array</h3>
+<p class="text-on-surface-variant font-classy mt-2 max-w-lg italic text-lg">Designing the next generation of ECE-controlled solid fuel ignition systems.</p>
+</div>
+</div>
+<div class="glass-panel p-8 incomplete-border relative group overflow-hidden">
+<img class="absolute inset-0 w-full h-full object-cover opacity-20 group-hover:scale-105 transition-transform duration-700" data-alt="An intricate 3D wireframe mesh of a complex mechanical component rotating on a glowing digital display. The lighting is focused and dramatic, with amber and gold light catching the edges of the technical schematic. The style is a sleek, editorial-level CAD render inside a darkened engineering lab." src="https://lh3.googleusercontent.com/aida-public/AB6AXuClhjawPAkusybL8dvA7zAdnA0OU_ymuSsvm9RX5o6HA3Jh0kSkgST_TlmhCDZJs95XQMTZRIzVKQHJsg_YhDdF7vZ1r6yXQ1UHG09cdy9AilAF7wvdZp-3ZX2Yl73HA3mABcWlRMWu4DWGU1RdiRryG1emJ4POZqoKeXI3ryg2pjRAWQXPZOqRE8Lrwq6J9D9vAf_2Zo1SHii5djrnO_sjgcTkl1uPeX6jWig09HnVjK_tQLk_f0xnFh31hZ-JLNyDyVp5ZTTqmTQ"/>
+<div class="relative z-10 flex flex-col justify-end h-full">
+<span class="font-label-caps text-label-caps text-secondary">PROJECT 02</span>
+<h3 class="font-headline-lg text-4xl text-white italic">Materials Stress Test</h3>
+<p class="text-on-surface-variant font-classy mt-2 italic text-lg">Computational FEA for high-velocity impact mitigation.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Footer -->
+<footer class="bg-surface-container-lowest border-t border-outline-variant py-8 px-margin-desktop flex flex-col md:flex-row justify-between items-center gap-gutter cursor-crosshair">
+<div class="flex flex-col gap-2">
+<span class="font-technical-data text-technical-data text-primary">AeroJournal Terminal 09-X</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant/60">©2124 Orbital Dynamics Division.</span>
+</div>
+<div class="flex gap-8">
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-secondary transition-all" href="#">Emergency Protocol</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-secondary transition-all" href="#">Sensor Calibration</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-secondary transition-all" href="#">Deep Space Relay</a>
+</div>
+<div class="font-label-caps text-label-caps text-secondary underline underline-offset-4">STATUS: NOMINAL</div>
+</footer>
+<script>
+        // Parallax Effect
+        window.addEventListener('mousemove', (e) => {
+            const parallax = document.getElementById('hero-parallax');
+            let x = (window.innerWidth / 2 - e.pageX) / 50;
+            let y = (window.innerHeight / 2 - e.pageY) / 50;
+            parallax.style.transform = `translateX(${x}px) translateY(${y}px) scale(1.1)`;
+        });
+
+        // Physics Bounce Effect
+        function bounce(element) {
+            element.classList.add('scale-125');
+            setTimeout(() => {
+                element.classList.remove('scale-125');
+                element.classList.add('scale-95');
+                setTimeout(() => {
+                    element.classList.remove('scale-95');
+                }, 100);
+            }, 100);
+
+            // Add random tilt
+            const tilt = (Math.random() - 0.5) * 20;
+            element.style.transform = `rotate(${tilt}deg)`;
+            setTimeout(() => {
+                element.style.transform = `rotate(0deg)`;
+            }, 500);
+        }
+
+        // Auto-scrolling Terminal Simulation
+        const terminalLogs = [
+            "[10:01:05] Pulse synchronization active.",
+            "[10:02:18] Deploying sensory micro-probes...",
+            "[10:03:45] Signal clarity at 99.98%.",
+            "[10:05:12] External temperature: -270.4°C.",
+            "[10:06:59] New log entry received from Station Beta.",
+            "[10:08:22] Critical Thinking: Logic Gates confirmed."
+        ];
+        
+        let logIndex = 0;
+        const terminalContainer = document.getElementById('terminal-scroll');
+
+        setInterval(() => {
+            if(terminalContainer) {
+                const p = document.createElement('p');
+                p.textContent = terminalLogs[logIndex];
+                p.classList.add('transition-opacity', 'duration-500', 'opacity-0');
+                terminalContainer.insertBefore(p, terminalContainer.lastElementChild);
+                
+                setTimeout(() => p.classList.remove('opacity-0'), 100);
+                
+                terminalContainer.scrollTop = terminalContainer.scrollHeight;
+                logIndex = (logIndex + 1) % terminalLogs.length;
+            }
+        }, 5000);
+
+        // Micro-interaction for buttons
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('mousedown', () => btn.classList.add('scale-95'));
+            btn.addEventListener('mouseup', () => btn.classList.remove('scale-95'));
+        });
+    </script>
+</body></html>
